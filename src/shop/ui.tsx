@@ -137,7 +137,7 @@ export function Frame({ children, staff = false }: { children: ReactNode; staff?
             Showroom management <ArrowUpRight size={16} />
           </Link>
         </div>
-        <p>Demo · Sample furniture and prices</p>
+        {!staff && <p>Demo · Sample furniture and prices</p>}
       </footer>
       {menu && (
         <Modal label="Showroom navigation" close={() => setMenu(false)}>
