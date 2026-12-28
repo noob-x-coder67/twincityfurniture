@@ -1,7 +1,15 @@
 import '../shop/shop.css'
 
 import { useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import {
+  ArrowUpRight,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  MessageSquare,
+  Package,
+  RotateCcw,
+} from 'lucide-react'
 import { activeProducts, date, enquiryStages, offerRevision } from '../shop/model'
 import { go, Link } from '../shop/router'
 import { reset, useShop } from '../shop/store'
@@ -10,11 +18,11 @@ import CatalogueDesk from './CatalogueDesk'
 import { EnquiriesDesk, QuotationsDesk } from './RecordsDesk'
 
 const paths = [
-  ['/demo', 'Overview'],
-  ['/demo/catalogue', 'Catalogue'],
-  ['/demo/enquiries', 'Enquiries'],
-  ['/demo/quotations', 'Quotations'],
-]
+  ['/demo', 'Overview', LayoutDashboard],
+  ['/demo/catalogue', 'Catalogue', Package],
+  ['/demo/enquiries', 'Enquiries', MessageSquare],
+  ['/demo/quotations', 'Quotations', FileText],
+] as const
 function Overview() {
   const { db } = useShop()
   const products = activeProducts(db.products)
@@ -82,23 +90,24 @@ export default function Desk({ url, onSignOut }: { url: URL; onSignOut: () => vo
     <Frame staff>
       <div className="desk">
         <aside className="desk-rail">
-          <small>Twin City Furniture</small>
-          <h2>Staff workspace</h2>
-          <nav aria-label="Staff sections">
-            {paths.map(([href, label]) => (
-              <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>
-                {label}
-                <ArrowUpRight size={16} />
-              </Link>
-            ))}
-          </nav>
-          <div className="staff-rail-actions">
-            <button className="text-action" onClick={() => setConfirm(true)}>
-              Reset demo
-            </button>
-            <button className="text-action" onClick={onSignOut}>
-              Sign out
-            </button>
+          <div className="desk-rail-inner">
+            <h2>Workspace</h2>
+            <nav aria-label="Staff sections">
+              {paths.map(([href, label, Icon]) => (
+                <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>
+                  <Icon size={17} aria-hidden="true" />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </nav>
+            <div className="staff-rail-actions">
+              <button onClick={() => setConfirm(true)}>
+                <RotateCcw size={16} aria-hidden="true" /> Reset sample data
+              </button>
+              <button onClick={onSignOut}>
+                <LogOut size={16} aria-hidden="true" /> Sign out
+              </button>
+            </div>
           </div>
         </aside>
         <div className="desk-body">
@@ -120,8 +129,8 @@ export default function Desk({ url, onSignOut }: { url: URL; onSignOut: () => vo
         </div>
       </div>
       {confirm && (
-        <Modal label="Reset showroom demo" close={() => setConfirm(false)}>
-          <h2>Reset the demo?</h2>
+        <Modal label="Reset showroom sample data" close={() => setConfirm(false)}>
+          <h2>Reset sample data?</h2>
           <p>
             This browser’s catalogue edits, saved pieces, layouts, enquiries and quotations will be replaced
             with the sample records.

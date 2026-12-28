@@ -77,11 +77,11 @@ export default function StaffEntry({ url }: { url: URL }) {
           <img src="/images/workspace.webp" alt="" />
         </div>
         <section className="staff-login-panel" aria-labelledby="staff-login-title">
-          <small>Twin City Furniture · Demo</small>
+          <small>Twin City Furniture</small>
           <h1 id="staff-login-title" tabIndex={-1} ref={heading}>
             Staff sign-in
           </h1>
-          <p>Sign in to manage the sample catalogue, enquiries and quotations.</p>
+          <p>Manage the catalogue, enquiries and quotations.</p>
           <form onSubmit={signIn}>
             <label className="field">
               Username
@@ -115,12 +115,6 @@ export default function StaffEntry({ url }: { url: URL }) {
               Sign in <ArrowRight size={18} />
             </button>
           </form>
-          <aside className="staff-login-note">
-            <p>
-              Demo username <code>{demoStaff.username}</code> · Password <code>{demoStaff.password}</code>
-            </p>
-            <p className="fine">Use sample records only. These credentials are public.</p>
-          </aside>
           <Link className="back-link" href="/">
             Back to showroom <ArrowUpRight size={16} />
           </Link>

@@ -13,9 +13,7 @@ npm run dev -- --port 5173 --strictPort
 
 Open [the showroom](http://127.0.0.1:5173/) or [the showroom desk](http://127.0.0.1:5173/demo).
 
-**Staff demo login** · Username `staff` · Password `TwinCityDemo!`
-
-The public sample credentials unlock the staff interface in the current tab. This browser-only gate is for a static demo with synthetic records. Production access requires server-side authentication.
+Staff sign-in uses fixed, browser-side credentials and keeps the session in the current tab. The showroom uses synthetic records. Production access requires server-side authentication.
 
 | Route | What it does |
 | --- | --- |

@@ -875,41 +875,66 @@
 }
 .desk {
   display: grid;
-  grid-template-columns: minmax(196px, 19%) minmax(0, 1fr);
+  grid-template-columns: clamp(198px, 18vw, 244px) minmax(0, 1fr);
   background: #f3ebdf;
 }
 .desk-rail {
-  padding: clamp(20px, 3vw, 42px);
-  background: #302219;
+  background: #2d221b;
   color: #fcf1e4;
   min-width: 0;
+  border-right: 1px solid #76523f;
 }
-.desk-rail small {
-  color: #e1ad77;
+.desk-rail-inner {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 16px;
+  padding: 25px clamp(13px, 1.7vw, 24px);
 }
 .desk-rail h2 {
-  font-size: clamp(28px, 2.65vw, 44px);
-  margin: 14px 0 24px;
+  font-size: 32px;
+  margin: 0;
+  padding-inline: 10px;
 }
 .desk-rail nav {
   display: grid;
+  gap: 4px;
+  min-width: 0;
 }
-.desk-rail nav a {
+.desk-rail nav a,
+.staff-rail-actions button {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  gap: 8px;
-  padding: 10px 0;
+  gap: 10px;
   min-height: 44px;
-  border-top: 1px solid #ac8e7366;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 7px 10px;
+  color: inherit;
+  text-align: left;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.desk-rail nav a:hover,
+.staff-rail-actions button:hover {
+  background: #ffffff12;
 }
 .desk-rail nav a[aria-current='page'] {
-  color: #f2bd83;
+  background: #50372a;
+  border-color: #a37455;
+  color: #fff2e3;
   font-weight: 700;
 }
-.desk-rail .text-action {
-  color: #e1ad77;
-  margin-top: 20px;
+.desk-rail nav a[aria-current='page'] svg {
+  color: #efbd90;
+}
+.staff-rail-actions {
+  display: grid;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid #b995793d;
+  color: #ead7c7;
 }
 .desk-body {
   min-width: 0;
@@ -1108,24 +1133,27 @@
     grid-template-columns: 1fr;
   }
   .desk-rail {
-    padding: 12px var(--page-pad);
+    border-right: 0;
+    border-bottom: 1px solid #76523f;
+  }
+  .desk-rail-inner {
+    position: static;
+    gap: 9px;
+    padding: 13px var(--page-pad);
   }
   .desk-rail h2 {
-    margin: 5px 0 8px;
-  }
-  .desk-rail h2 br {
-    display: none;
+    padding: 0;
+    font-size: 27px;
   }
   .desk-rail nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .staff-rail-actions {
     display: flex;
-    gap: 12px;
     flex-wrap: wrap;
-  }
-  .desk-rail nav a {
-    font-size: 0.9rem;
-  }
-  .desk-rail .text-action {
-    margin: 0;
+    justify-content: space-between;
+    padding-top: 4px;
   }
   .drawing {
     grid-row: 1;
@@ -1308,24 +1336,14 @@
 .staff-login-panel form .button {
   justify-self: start;
 }
-.staff-login-note {
-  margin-top: 19px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-  font-size: 0.9rem;
-}
-.staff-login-note code {
-  background: var(--paper);
-  padding: 2px 5px;
-}
 .staff-login-panel .back-link {
   gap: 8px;
-  margin-bottom: 0;
+  margin: 12px 0 0;
 }
-.staff-rail-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
+@media (max-width: 535px) {
+  .desk-rail nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 670px) {
   .staff-login {
