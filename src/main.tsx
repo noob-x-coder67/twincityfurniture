@@ -7,27 +7,18 @@ import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 import { rooms, asset, fabrics, woods, getPreference, remember, type Finish, type Piece } from './data'
+import { Link, useURL, restoreNavigation, go } from './shop/router'
+import { useShop, toggleSelection } from './shop/store'
+import { choiceKey, defaults, productLink, roomKeys } from './shop/model'
 import { Scene } from './Scene'
 
 const Viewer = lazy(() => import('./viewer/Viewer'))
-type Panel = 'menu' | 'list' | 'piece' | 'studio' | 'saved' | 'plan'
-type Saved = { id: string; finish?: Finish }
+const Customer = lazy(() => import('./shop/Customer'))
+type Panel = 'menu' | 'list' | 'piece' | 'studio'
 const products = rooms.flatMap((r) => r.pieces)
 const arc = products.find((p) => p.id === 'ARC')!
 const firstFinish: Finish = { wood: 'walnut', fabric: 'cognac' }
-const identify = (s: Saved) => s.id + '-' + (s.finish ? s.finish.wood + '-' + s.finish.fabric : '')
-function initialSaved(): Saved[] {
-  try {
-    return JSON.parse(getPreference('saved') || '[]').filter(
-      (s: Saved) =>
-        products.some((p) => s.id === p.id) &&
-        (s.id !== 'ARC' ||
-          (s.finish && Object.hasOwn(woods, s.finish.wood) && Object.hasOwn(fabrics, s.finish.fabric))),
-    )
-  } catch {
-    return []
-  }
-}
+let lastRoom = 0
 function Logo() {
   return (
     <a className="brand" href="#home" aria-label="Twin City Furniture home">
@@ -65,8 +56,6 @@ function Overlay({ panel, close, children }: { panel: Panel; close: () => void; 
           list: 'Pieces in room',
           piece: 'Concept piece',
           studio: 'Design studio',
-          saved: 'My selection',
-          plan: 'Room planning example',
         }[panel]
       }
       onCancel={(e) => {
@@ -95,7 +84,7 @@ function Thumbnail({
   hero?: boolean
   variant?: Finish
 }) {
-  if (item === arc)
+  if (item.id === 'ARC')
     return (
       <div className={'thumbnail specimen' + (hero ? ' feature' : '')}>
         <img
@@ -104,7 +93,7 @@ function Thumbnail({
         />
       </div>
     )
-  const room = rooms.find((r) => r.pieces.includes(item))!
+  const room = rooms.find((r) => r.pieces.some((p) => p.id === item.id))!
   return (
     <div className={'thumbnail' + (hero ? ' feature' : '')}>
       <img
@@ -149,29 +138,57 @@ function Study({ name, alt }: { name: string; alt: string }) {
     />
   )
 }
-function App() {
+function Home() {
   const [day, setDay] = useState(() => getPreference('theme') === 'day')
-  const [roomIndex, onRoom] = useState(0)
+  const [roomIndex, setRoom] = useState(lastRoom)
+  const onRoom = (index: number) => {
+    lastRoom = index
+    setRoom(index)
+  }
   const [panel, setPanel] = useState<Panel>()
   const [piece, setPiece] = useState(arc)
-  const [saved, setSaved] = useState<Saved[]>(initialSaved)
-  const [stored, setStored] = useState(true)
+  const { db, healthy } = useShop()
   const [finish, setFinish] = useState<Finish>(firstFinish)
-  const current: Saved = piece === arc ? { id: piece.id, finish } : { id: piece.id }
-  const isSaved = saved.some((s) => identify(s) === identify(current))
-  const save = (s: Saved) => {
-    const list = saved.some((it) => identify(s) === identify(it))
-      ? saved.filter((it) => identify(s) !== identify(it))
-      : [...saved, s]
-    setSaved(list)
-    setStored(remember('saved', JSON.stringify(list)))
-  }
+  const active = db.products.filter((item) => !item.archived)
+  const current = active.find((item) => item.id === piece.id)
+  const arcProduct = active.find((item) => item.model === 'arc')
+  const choice = current
+    ? current.model === 'arc'
+      ? { ...finish, notes: '' }
+      : defaults(current)
+    : { notes: '' }
+  const isSaved = db.selection.some(
+    (item) => choiceKey(item.productId, item.choice) === choiceKey(piece.id, choice),
+  )
+  const showroomRooms = rooms.map((room) => ({
+    ...room,
+    pieces: room.pieces.flatMap((pin) => {
+      const product = active.find((item) => item.id === pin.id && item.room === roomKeys[rooms.indexOf(room)])
+      if (!product) return []
+      return [
+        {
+          ...pin,
+          name: product.name,
+          detail: product.description,
+          size: [product.width, product.depth, product.height].join(' × '),
+        },
+      ]
+    }),
+  }))
   const switchTheme = () => {
     remember('theme', day ? 'dark' : 'day')
     setDay(!day)
   }
   const studio = () => {
+    if (!arcProduct) {
+      go('/studio')
+      return
+    }
     setPiece(arc)
+    setFinish((prior) => ({
+      wood: arcProduct.woods.includes(prior.wood) ? prior.wood : arcProduct.woods[0],
+      fabric: arcProduct.fabrics.includes(prior.fabric) ? prior.fabric : arcProduct.fabrics[0],
+    }))
     setPanel('studio')
   }
   const select = (p: Piece, variant?: Finish) => {
@@ -185,7 +202,7 @@ function App() {
     document.getElementById('home')?.scrollIntoView()
     document.getElementById('home')?.focus({ preventScroll: true })
   }
-  const room = rooms[roomIndex]
+  const room = showroomRooms[roomIndex]
   const close = () => setPanel(undefined)
   const theme = (
     <button
@@ -197,7 +214,11 @@ function App() {
     </button>
   )
   const saveButton = (
-    <button className="button" aria-pressed={isSaved} onClick={() => save(current)}>
+    <button
+      className="button"
+      aria-pressed={isSaved}
+      onClick={() => current && toggleSelection(current, choice)}
+    >
       {isSaved ? 'Saved to selection' : 'Save to selection'}
       {isSaved ? <Check /> : <Bookmark />}
     </button>
@@ -210,24 +231,24 @@ function App() {
       <header className="top">
         <Logo />
         <nav aria-label="Primary">
-          <a href="#collections">
+          <Link href="/collections">
             Collections <ChevronDown size={16} />
-          </a>
+          </Link>
           <button onClick={studio}>Design studio</button>
-          <button onClick={() => setPanel('plan')}>Room guide</button>
-          <a href="#story">Our story</a>
+          <Link href="/planner">Room planner</Link>
+          <Link href="/quote">Quote request</Link>
         </nav>
         <div className="tools">
           {theme}
-          <button
+          <Link
             className="saved-link"
-            aria-label={'My selection, ' + saved.length + ' saved'}
-            onClick={() => setPanel('saved')}
+            href="/selection"
+            aria-label={'My selection, ' + db.selection.length + ' saved'}
           >
             <Bookmark />
             <span>Selection</span>
-            <b>({saved.length})</b>
-          </button>
+            <b>({db.selection.length})</b>
+          </Link>
           <button
             className="icon-button menu-icon"
             aria-label="Open menu"
@@ -240,7 +261,13 @@ function App() {
         </div>
       </header>
       <main>
-        <Scene roomIndex={roomIndex} onRoom={onRoom} select={select} list={() => setPanel('list')} />
+        <Scene
+          roomIndex={roomIndex}
+          onRoom={onRoom}
+          select={select}
+          showroomRooms={showroomRooms}
+          list={() => (room.pieces.length ? setPanel('list') : go('/collections/' + roomKeys[roomIndex]))}
+        />
         <section className="collections" id="collections" tabIndex={-1}>
           <div className="room-links">
             <small>Collections &nbsp; / &nbsp; House 01</small>
@@ -255,6 +282,9 @@ function App() {
                 <ArrowUpRight />
               </button>
             ))}
+            <Link href="/collections" className="underline">
+              Browse all furniture <ArrowUpRight size={18} />
+            </Link>
           </div>
           <div className="map">
             <div>
@@ -299,15 +329,19 @@ function App() {
           </p>
           <p className="fine">
             Design preview · The rooms are AI-generated concepts. Furniture, finishes and dimensions are
-            illustrative. Live enquiries are disabled.
+            illustrative. Browse the sample catalogue or create a local enquiry.
           </p>
         </section>
       </main>
       <footer>
         <Logo />
-        <a href="#home" className="underline">
-          Back to the room <ArrowUpRight />
-        </a>
+        <div className="home-footer-links">
+          <Link href="/about">Our story</Link>
+          <Link href="/contact">Contact</Link>
+          <Link href="/demo">
+            Showroom management <ArrowUpRight size={17} />
+          </Link>
+        </div>
       </footer>
       {panel && (
         <Overlay panel={panel} close={close}>
@@ -323,26 +357,28 @@ function App() {
                   Showroom
                   <ArrowUpRight aria-hidden="true" size={21} />
                 </a>
-                <a href="#collections" onClick={close}>
-                  Collections
-                  <ArrowUpRight aria-hidden="true" size={21} />
-                </a>
+                <Link href="/collections" onClick={close}>
+                  Collections <ArrowUpRight aria-hidden="true" size={21} />
+                </Link>
                 <button onClick={studio}>
                   Design studio
                   <ArrowUpRight aria-hidden="true" size={21} />
                 </button>
-                <button onClick={() => setPanel('plan')}>
-                  Room guide
-                  <ArrowUpRight aria-hidden="true" size={21} />
-                </button>
-                <button onClick={() => setPanel('saved')}>
-                  My selection
-                  <ArrowUpRight aria-hidden="true" size={21} />
-                </button>
-                <a href="#story" onClick={close}>
-                  Our story
-                  <ArrowUpRight aria-hidden="true" size={21} />
-                </a>
+                <Link href="/planner" onClick={close}>
+                  Room planner <ArrowUpRight size={21} />
+                </Link>
+                <Link href="/selection" onClick={close}>
+                  My selection <ArrowUpRight size={21} />
+                </Link>
+                <Link href="/quote" onClick={close}>
+                  Quote request <ArrowUpRight size={21} />
+                </Link>
+                <Link href="/contact" onClick={close}>
+                  Contact <ArrowUpRight size={21} />
+                </Link>
+                <Link href="/demo" onClick={close}>
+                  Showroom management <ArrowUpRight size={21} />
+                </Link>
                 <button className="theme-choice" onClick={switchTheme}>
                   {day ? <Moon /> : <Sun />}
                   {day ? 'Espresso' : 'Daylight'} theme
@@ -364,19 +400,19 @@ function App() {
                   <ArrowUpRight />
                 </button>
               ))}
-              <a href="#collections" onClick={close} className="underline">
-                Browse all rooms <ArrowRight />
-              </a>
+              <Link href={'/collections/' + roomKeys[roomIndex]} onClick={close} className="underline">
+                Browse this collection <ArrowRight />
+              </Link>
             </>
           )}
-          {panel === 'piece' && (
+          {panel === 'piece' && current && (
             <>
-              <small>Concept piece &nbsp; / &nbsp; DEMO-{piece.id}-01</small>
+              <small>Concept piece &nbsp; / &nbsp; {current.sku}</small>
               <h2>{piece.name}</h2>
               <Thumbnail item={piece} variant={finish} hero />
               <p>{piece.detail}</p>
               <p>W × D × H &nbsp; {piece.size} cm</p>
-              {piece === arc && (
+              {current.model === 'arc' && (
                 <>
                   <p>
                     Selected · {woods[finish.wood]} / {fabrics[finish.fabric]}
@@ -386,92 +422,64 @@ function App() {
                   </button>
                 </>
               )}
+              <Link
+                className="button"
+                href={
+                  productLink(current) +
+                  (current.model === 'arc' ? '?wood=' + finish.wood + '&fabric=' + finish.fabric : '')
+                }
+                onClick={close}
+              >
+                View full details <ArrowUpRight size={18} />
+              </Link>
               {saveButton}
               <p className="fine">Illustrative room study. Dimensions and finishes are examples.</p>
             </>
           )}
-          {panel === 'saved' && (
-            <>
-              <small>Saved on this device</small>
-              <h2>My selection</h2>
-              {!saved.length && <p>Save a piece from any room to revisit it here.</p>}
-              {saved.map((s) => {
-                const p = products.find((item) => item.id === s.id)!
-                return (
-                  <div className="saved-row" key={identify(s)}>
-                    <button className="row" onClick={() => select(p, s.finish)}>
-                      <Thumbnail item={p} variant={s.finish} />
-                      <span>
-                        {p.name}
-                        {s.finish && (
-                          <small>
-                            {woods[s.finish.wood]} / {fabrics[s.finish.fabric]}
-                          </small>
-                        )}
-                      </span>
-                    </button>
-                    <button className="icon-button" aria-label={'Remove ' + p.name} onClick={() => save(s)}>
-                      <X />
-                    </button>
-                  </div>
-                )
-              })}
-              <button className="button" onClick={() => setPanel('list')}>
-                See this room <ArrowRight />
-              </button>
-            </>
-          )}
-          {panel === 'plan' && (
-            <>
-              <small>Room guide &nbsp; / &nbsp; Sample layout</small>
-              <h2>Will it fit?</h2>
-              <svg
-                className="room-sample"
-                viewBox="0 0 420 360"
-                role="img"
-                aria-label="Illustrative 420 by 360 cm living room with a sofa, coffee table and two rotated chairs"
-              >
-                <rect x="91" y="24" width="238" height="104" rx="26" fill="#d0bda6" />
-                <rect x="150" y="171" width="120" height="62" rx="31" fill="#67402d" />
-                {[23, 315].map((x) => (
-                  <rect key={x} x={x} y="160" width="82" height="84" rx="18" fill="#656648" />
-                ))}
-                <text x="210" y="83" textAnchor="middle">
-                  Crescent Sofa
-                </text>
-                <text x="210" y="208" textAnchor="middle" fill="white">
-                  Orbit
-                </text>
-                {[64, 356].map((x) => (
-                  <text key={x} x={x} y="208" textAnchor="middle" fill="white">
-                    Arc
-                  </text>
-                ))}
-                <text x="210" y="311" textAnchor="middle">
-                  420 × 360 cm
-                </text>
-              </svg>
-              <p>
-                This example leaves 43 cm between sofa and table, and 45 cm to each chair. Measure your room
-                and allow for doors and walking space.
-              </p>
-              <p className="fine">
-                Illustrative footprint only. Interactive planning is planned for Phase 2.
-              </p>
-              <button className="button" onClick={studio}>
-                Inspect the chair <ArrowRight />
-              </button>
-            </>
-          )}
           {panel === 'studio' && (
             <Suspense fallback={<p className="loader">Opening the Arc study…</p>}>
-              <Viewer day={day} finish={finish} setFinish={setFinish} saveButton={saveButton} />
+              <Viewer
+                day={day}
+                finish={finish}
+                setFinish={setFinish}
+                saveButton={saveButton}
+                allowed={arcProduct && { wood: arcProduct.woods, fabric: arcProduct.fabrics }}
+              />
             </Suspense>
           )}
-          {!stored && <p role="status">Storage is unavailable. Changes are temporary.</p>}
+          {!healthy && <p role="status">Storage is unavailable. Changes are temporary.</p>}
         </Overlay>
       )}
     </div>
+  )
+}
+function App() {
+  const route = useURL()
+  const url = new URL(route, location.origin)
+  const { db } = useShop()
+  useEffect(() => {
+    const slug = url.pathname.split('/')[2]
+    const product =
+      url.pathname.startsWith('/products/') &&
+      db.products.find((item) => !item.archived && item.slug === slug)
+    const routeName = url.pathname.split('/').filter(Boolean).at(-1) || 'Showroom'
+    document.title =
+      (url.pathname === '/'
+        ? 'The Twin Hour'
+        : product
+          ? product.name
+          : routeName
+              .split('-')
+              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(' ')) + ' — Twin City Furniture'
+  }, [url.pathname, db.products])
+  useEffect(() => restoreNavigation(), [route])
+  return url.pathname === '/' ? (
+    <Home />
+  ) : (
+    <Suspense fallback={<p className="loading-inline">Opening showroom…</p>}>
+      <Customer url={url} />
+    </Suspense>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)

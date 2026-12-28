@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Sun, Moon, Plus, X } from 'lucide-react'
-import { rooms, asset, getPreference, remember, type Piece } from './data'
+import { rooms, asset, getPreference, remember, type Piece, type Room } from './data'
 
 const stops = ['Morning', 'Sunset', 'Evening']
 const backgrounds = ['morning', 'sunset', 'evening']
@@ -92,8 +92,17 @@ function Dial({ value, change }: { value: number; change: (n: number, dragging?:
   )
 }
 
-function Artwork({ roomIndex, light, select }: { roomIndex: number; light: number; select: Select }) {
-  const room = rooms[roomIndex]
+function Artwork({
+  roomIndex,
+  room,
+  light,
+  select,
+}: {
+  roomIndex: number
+  room: Room
+  light: number
+  select: Select
+}) {
   const outer = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ w: 1000, h: 625 })
   const [ready, setReady] = useState<string[]>([])
@@ -247,11 +256,13 @@ export function Scene({
   onRoom,
   select,
   list,
+  showroomRooms = rooms,
 }: {
   roomIndex: number
   onRoom: (i: number) => void
   select: Select
   list: () => void
+  showroomRooms?: Room[]
 }) {
   const [light, setLight] = useState(() =>
     Math.min(2, Math.max(0, Math.round(Number(getPreference('light')) || 0))),
@@ -278,7 +289,7 @@ export function Scene({
   const [intro, setIntro] = useState(
     () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !getPreference('opened'),
   )
-  const room = rooms[roomIndex]
+  const room = showroomRooms[roomIndex]
   useEffect(() => {
     if (!intro) return
     remember('opened', '1')
@@ -298,7 +309,7 @@ export function Scene({
       tabIndex={-1}
       className={'hero' + (intro ? ' opening' : '')}
     >
-      <Artwork key={roomIndex} roomIndex={roomIndex} select={select} light={preview} />
+      <Artwork key={roomIndex} roomIndex={roomIndex} room={room} select={select} light={preview} />
       {intro && (
         <div className="screens" aria-hidden>
           {[0, 1].map((i) => (
@@ -343,7 +354,8 @@ export function Scene({
           </span>
         )}
         <button className="button view-all" onClick={list}>
-          View all {room.pieces.length} pieces <ArrowUpRight size={21} />
+          {room.pieces.length ? `View all ${room.pieces.length} pieces` : 'Browse collections'}{' '}
+          <ArrowUpRight size={21} />
         </button>
         <a className="mobile-explore underline" href="#collections">
           Explore collections <ArrowRight size={20} />

@@ -1364,3 +1364,8 @@ dialog::backdrop {
 .study.loaded {
   opacity: 1;
 }
+
+.home-footer-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px 22px}
+.home-footer-links a,.top a.saved-link{display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.home-footer-links a:hover{color:var(--accent)}
+@media(max-width:520px){footer:has(.home-footer-links){padding-block:16px;align-items:flex-start;gap:15px;flex-direction:column}.home-footer-links{justify-content:flex-start;font-size:.88rem}}

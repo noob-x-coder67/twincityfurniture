@@ -14,9 +14,15 @@ import { asset, fabrics, woods, type Finish } from '../data'
 import type { setup } from './render'
 import './viewer.css'
 
-type Props = { finish: Finish; setFinish: (f: Finish) => void; day: boolean; saveButton: ReactNode }
+type Props = {
+  finish: Finish
+  setFinish: (f: Finish) => void
+  day: boolean
+  saveButton: ReactNode
+  allowed?: { wood: Finish['wood'][]; fabric: Finish['fabric'][] }
+}
 type Model = ReturnType<typeof setup>
-export default function Viewer({ day, finish, setFinish, saveButton }: Props) {
+export default function Viewer({ day, finish, setFinish, saveButton, allowed }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const model = useRef<Model | null>(null)
   const [playing, setPlaying] = useState(false),
@@ -198,20 +204,22 @@ export default function Viewer({ day, finish, setFinish, saveButton }: Props) {
                 {key === 'wood' ? 'Frame' : 'Upholstery'}
                 <strong>{key === 'wood' ? woods[finish.wood] : fabrics[finish.fabric]}</strong>
               </legend>
-              {Object.entries(options).map(([value, caption]) => (
-                <button
-                  key={value}
-                  title={caption}
-                  aria-label={caption}
-                  aria-pressed={finish[key] === value}
-                  onClick={() => {
-                    setFinish({ ...finish, [key]: value })
-                    if (blue) mode(explode, false)
-                  }}
-                >
-                  <span className={'chip ' + key + ' ' + value} />
-                </button>
-              ))}
+              {Object.entries(options)
+                .filter(([value]) => !allowed || (allowed[key] as string[]).includes(value))
+                .map(([value, caption]) => (
+                  <button
+                    key={value}
+                    title={caption}
+                    aria-label={caption}
+                    aria-pressed={finish[key] === value}
+                    onClick={() => {
+                      setFinish({ ...finish, [key]: value })
+                      if (blue) mode(explode, false)
+                    }}
+                  >
+                    <span className={'chip ' + key + ' ' + value} />
+                  </button>
+                ))}
             </fieldset>
           )
         })}
