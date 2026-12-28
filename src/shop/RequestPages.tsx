@@ -3,6 +3,7 @@ import { ArrowUpRight, Printer, X } from 'lucide-react'
 import {
   choiceKey,
   choiceLabel,
+  choiceValid,
   currentLines,
   defaults,
   lineFrom,
@@ -126,7 +127,11 @@ export function QuotePage() {
   const { db } = useShop()
   const [panel, setPanel] = useState<'draft' | 'print'>()
   const [notice, setNotice] = useState('')
-  const [entry, setEntry] = useState('')
+  const [entry, setEntry] = useState<{ id: string; text: string }>()
+  const [edit, setEdit] = useState<{ id: string; choice: Choice }>()
+  const [editError, setEditError] = useState('')
+  const editingLine = db.lines.find((line) => line.id === edit?.id)
+  const editingProduct = db.products.find((p) => p.id === editingLine?.productId && !p.archived)
   const displayLines = currentLines(db.lines, db.products)
   const subtotal = pricedSubtotal(displayLines)
   const text = requestText(displayLines, db.note)
@@ -137,7 +142,30 @@ export function QuotePage() {
     }))
   const send = () => {
     const request = submitEnquiry(displayLines, db.note)
-    setEntry(request.id)
+    setEntry({ id: request.id, text })
+  }
+  function saveConfiguration() {
+    if (!edit || !editingLine || !editingProduct || !choiceValid(editingProduct, edit.choice)) return
+    const variant = choiceKey(editingProduct.id, edit.choice)
+    const equivalent = db.lines.filter(
+      (line) =>
+        line.id !== edit.id &&
+        line.unit === editingLine.unit &&
+        choiceKey(line.productId, line.choice) === variant,
+    )
+    const qty = equivalent.reduce((total, line) => total + line.qty, editingLine.qty)
+    if (qty > 999) {
+      setEditError('This configuration exceeds 999 pieces. Reduce the quantities before combining them.')
+      return
+    }
+    const merged = new Set(equivalent.map((line) => line.id))
+    change((db) => ({
+      ...db,
+      lines: db.lines
+        .filter((line) => !merged.has(line.id))
+        .map((line) => (line.id === edit.id ? { ...line, qty, choice: edit.choice } : line)),
+    }))
+    setEdit(undefined)
   }
   async function copy() {
     try {
@@ -170,6 +198,30 @@ export function QuotePage() {
                       </p>
                     )}
                     {issue && <p className="fine warning">{issue}</p>}
+                    {product && !product.archived && !!(product.woods.length || product.fabrics.length) && (
+                      <button
+                        className="text-action"
+                        onClick={() => {
+                          setEditError('')
+                          setEdit({
+                            id: line.id,
+                            choice: {
+                              wood:
+                                line.choice.wood && product.woods.includes(line.choice.wood)
+                                  ? line.choice.wood
+                                  : product.woods[0],
+                              fabric:
+                                line.choice.fabric && product.fabrics.includes(line.choice.fabric)
+                                  ? line.choice.fabric
+                                  : product.fabrics[0],
+                              notes: line.choice.notes,
+                            },
+                          })
+                        }}
+                      >
+                        Edit configuration
+                      </button>
+                    )}
                     {product && issue.startsWith('Price changed') && product.price !== null && (
                       <button
                         className="text-action"
@@ -186,6 +238,7 @@ export function QuotePage() {
                       min="1"
                       max="999"
                       step="1"
+                      key={line.qty}
                       defaultValue={line.qty}
                       onBlur={(e) => {
                         const n = e.currentTarget.valueAsNumber
@@ -241,9 +294,9 @@ export function QuotePage() {
             <button className="button" onClick={send}>
               Copy to showroom demo <ArrowUpRight size={17} />
             </button>
-            {entry && (
+            {entry?.text === text && (
               <p role="status">
-                <Link href={'/demo/enquiries?record=' + entry}>{entry} · Open local enquiry ↗</Link>
+                <Link href={'/demo/enquiries?record=' + entry.id}>{entry.id} · Open local enquiry ↗</Link>
               </p>
             )}
             <button
@@ -260,6 +313,32 @@ export function QuotePage() {
             </button>
           </aside>
         </div>
+      )}
+      {edit && editingProduct && (
+        <Modal label="Edit quote configuration" close={() => setEdit(undefined)}>
+          <h2>{editingProduct.name}</h2>
+          <Choices
+            product={editingProduct}
+            value={edit.choice}
+            change={(choice) => {
+              setEdit({ ...edit, choice })
+              setEditError('')
+            }}
+          />
+          {editError && (
+            <p className="error" role="alert">
+              {editError}
+            </p>
+          )}
+          <Actions>
+            <button className="button" onClick={saveConfiguration}>
+              Update quote line
+            </button>
+            <button className="button outline" onClick={() => setEdit(undefined)}>
+              Cancel
+            </button>
+          </Actions>
+        </Modal>
       )}
       {panel && (
         <Modal

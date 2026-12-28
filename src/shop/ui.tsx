@@ -205,10 +205,17 @@ export function Empty({
     </div>
   )
 }
+export function usesArcStills(product: Product) {
+  return (
+    product.model === 'arc' &&
+    (!product.images.length || (product.images.length === 1 && product.images[0].src === asset('morning')))
+  )
+}
+
 export function Art({
   product,
   choice,
-  angle = 'angle',
+  angle,
   image = 0,
   detail = false,
   eager = false,
@@ -222,10 +229,10 @@ export function Art({
 }) {
   const [failed, setFailed] = useState('')
   const media = product.images[image]
-  const generate = product.model === 'arc' && product.images.length <= 1 && image === 0
-  const frame = choice?.wood ?? 'walnut',
-    fabric = choice?.fabric ?? 'cognac'
-  const src = generate ? asset('arc/' + frame + '-' + fabric + '-' + angle) : media?.src
+  const generate = product.model === 'arc' && (!!angle || usesArcStills(product))
+  const frame = choice?.wood ?? product.woods[0] ?? 'walnut',
+    fabric = choice?.fabric ?? product.fabrics[0] ?? 'cognac'
+  const src = generate ? asset('arc/' + frame + '-' + fabric + '-' + (angle ?? 'angle')) : media?.src
   const crop = !generate && !detail && product.pin && media?.src.startsWith('/images/')
   const zoom = ['CRE', 'COV', 'PAV', 'RID'].includes(product.id) ? 1.65 : 2.35
   const shift = (ratio: number) => 50 - Math.max(50 / zoom, Math.min(100 - 50 / zoom, ratio))

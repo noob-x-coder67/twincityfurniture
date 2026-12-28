@@ -12,7 +12,7 @@ import {
 } from './model'
 import { Link } from './router'
 import { addToRequest, toggleSelection, useShop } from './store'
-import { Actions, Art, Choices, Empty, useTheme } from './ui'
+import { Actions, Art, Choices, Empty, usesArcStills, useTheme } from './ui'
 
 const Viewer = lazy(() => import('../viewer/Viewer'))
 
@@ -32,7 +32,9 @@ export function ProductDetail({
   const [choice, setChoice] = useState(initial ?? defaults(product))
   const [image, setImage] = useState(0)
   const [context, setContext] = useState(false)
-  const [side, setSide] = useState(false)
+  const [angle, setAngle] = useState<'angle' | 'side' | undefined>(() =>
+    usesArcStills(product) ? 'angle' : undefined,
+  )
   const [inspect, setInspect] = useState(studio && product.model === 'arc')
   const [added, setAdded] = useState(false)
   const saved = db.selection.some(
@@ -112,28 +114,16 @@ export function ProductDetail({
             product={product}
             choice={choice}
             detail={context || !!image || !product.pin || !!product.model}
-            angle={side ? 'side' : 'angle'}
+            angle={angle}
             image={image}
             eager
           />
           {product.model === 'arc' && (
             <div className="gallery-views">
-              <button
-                aria-pressed={!side}
-                onClick={() => {
-                  setSide(false)
-                  setImage(0)
-                }}
-              >
+              <button aria-pressed={angle === 'angle'} onClick={() => setAngle('angle')}>
                 Three-quarter
               </button>
-              <button
-                aria-pressed={side}
-                onClick={() => {
-                  setSide(true)
-                  setImage(0)
-                }}
-              >
+              <button aria-pressed={angle === 'side'} onClick={() => setAngle('side')}>
                 Side
               </button>
             </div>
@@ -154,15 +144,25 @@ export function ProductDetail({
               </button>
             </div>
           )}
-          {product.images.length > 1 && (
-            <div className="gallery-views">
-              {product.images.map((media, i) => (
-                <button key={i} aria-pressed={image === i} onClick={() => setImage(i)} title={media.alt}>
-                  View {i + 1}
-                </button>
-              ))}
-            </div>
-          )}
+          {!!product.images.length &&
+            !usesArcStills(product) &&
+            (product.model === 'arc' || product.images.length > 1) && (
+              <div className="gallery-views">
+                {product.images.map((media, i) => (
+                  <button
+                    key={i}
+                    aria-pressed={!angle && image === i}
+                    onClick={() => {
+                      setAngle(undefined)
+                      setImage(i)
+                    }}
+                    title={media.alt}
+                  >
+                    {i === 0 ? 'Cover image' : 'View ' + (i + 1)}
+                  </button>
+                ))}
+              </div>
+            )}
           <p className="fine">
             Illustrative product imagery. Request a physical sample to confirm colour and finish.
           </p>
