@@ -1,17 +1,39 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="theme-color" content="#141210" />
     <meta
       name="description"
-      content="Twin City Furniture — a new furniture experience is currently being built."
+      content="Explore four concept interiors, compare morning and evening light, and inspect the Arc Lounge Chair in Twin City Furniture’s design preview."
     />
-    <meta name="theme-color" content="#17120f" />
-    <title>Twin City Furniture | We Are Building</title>
+    <meta property="og:title" content="The Twin Hour · Twin City Furniture" />
+    <meta property="og:description" content="A furniture design study for Islamabad and Rawalpindi." />
+    <meta property="og:image" content="/images/sunset.webp" />
+    <!-- home image preloads -->
+    <link
+      rel="preload"
+      as="image"
+      href="/images/morning-sm.webp"
+      media="(max-width: 800px)"
+      fetchpriority="high"
+    />
+    <link rel="preload" as="image" href="/images/morning.webp" media="(width > 800px)" fetchpriority="high" />
+    <!-- end home image preloads -->
+    <link rel="icon" href="/mark.svg" />
+    <title>The Twin Hour — Twin City Furniture</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript
+      >Turn on JavaScript to explore this local showroom study.<img
+        src="/images/morning.webp"
+        alt="Concept living room with a curved sofa overlooking the hills"
+        width="800"
+        style="max-width: 100%"
+    /></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

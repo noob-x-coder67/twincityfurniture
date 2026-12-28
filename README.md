@@ -1,54 +1,57 @@
-# Twin City Furniture — Coming Soon
+# Twin City Furniture
 
-Animated temporary landing page built with React, TypeScript, and Vite.
+**The Twin Hour** opens on a room overlooking the Margalla Hills. Turn the sun dial, browse through the courtyard and take the Arc chair from blueprint to finished wood and fabric. The customer can check a footprint and prepare a quote request. The showroom desk turns that request into a priced, printable quotation.
 
 ## Run locally
 
-```bash
-npm install
-npm run dev
+Use Node.js 24 and npm. From this directory:
+
+```sh
+npm ci
+npm run dev -- --port 5173 --strictPort
 ```
 
-## Production build
+Open [the showroom](http://127.0.0.1:5173/) or [the showroom desk](http://127.0.0.1:5173/demo).
 
-```bash
+**Staff demo login** · Username `staff` · Password `TwinCityDemo!`
+
+The public sample credentials unlock the staff interface in the current tab. This browser-only gate is for a static demo with synthetic records. Production access requires server-side authentication.
+
+| Route | What it does |
+| --- | --- |
+| `/` | The Twin Hour, room map, furniture markers and 3D inspection |
+| `/collections` | Room and category filters, SKU search, stock filter and sorting |
+| `/products/arc-lounge-chair` and `/studio` | Shareable product details, finish selection, Arc assembly and still views |
+| `/planner` | Scaled floor plan with drag, numeric placement, rotation, overlap checks and saving |
+| `/selection` and `/quote` | Saved configurations, quantities, customization, printable request and WhatsApp draft |
+| `/about` and `/contact` | Concept story and local sample enquiries |
+| `/demo` | Overview, catalogue editing, enquiry stages and quotation revisions |
+
+## Verify and deliver
+
+```sh
+npm run lint
 npm run build
+npx playwright install chromium
+npm test
 ```
 
-Vite writes the production site to `dist/`.
+The production build is written to `dist/`. See the [delivery report](docs/11-delivery-report.md) for browser results and the [deployment guide](docs/10-deployment.md) for preview settings.
 
-## Deploy through GitHub and Vercel
+- [Offline design guide](Showroom-Guide.html) · [Design book](output/pdf/Twin-City-Furniture-Design-Book.pdf)
+- [Customer walkthrough](output/final/Customer-Walkthrough.mp4) · [Showroom desk walkthrough](output/final/Showroom-Desk-Walkthrough.mp4) · [Arc 3D recording](output/phase-1/Arc-Studio.mp4)
+- [Catalogue](output/final/Catalogue-Desktop.png) · [Room planner](output/final/Planner-Desktop.png) · [Showroom desk](output/final/Desk-Desktop.png) · [Phone previews](output/final/)
 
-1. Create a GitHub repository, for example `twincityfurniture`.
-2. Upload/push all files from this folder.
-3. In Vercel, choose **Add New → Project**.
-4. Import the GitHub repository.
-5. Vercel should detect **Vite** automatically.
-6. Build command: `npm run build`
-7. Output directory: `dist`
-8. Deploy.
+## Source layout
 
-## Connect the custom domain
+| Location | Responsibility |
+| --- | --- |
+| `src/main.tsx` and `src/Scene.tsx` | Homepage, navigation, room transitions, product markers |
+| `src/shop/` | Storefront routes, catalogue and quote calculations, browser storage |
+| `src/staff/` | Staff dashboard, product editing, enquiry workflow and quote revisions |
+| `src/viewer/` | Lazy Three.js renderer, original Arc model, materials and controls |
+| `public/images/` | WebP room illustrations and rendered fallback chair views |
+| `tests/` | Production-build browser journeys |
+| `design/` and `docs/` | Design source, specs, provenance and verification |
 
-1. Open the Vercel project.
-2. Go to **Settings → Domains**.
-3. Add:
-   - `twincityfurniture.pk`
-   - `www.twincityfurniture.pk`
-4. Open DNS management at the domain provider.
-5. Add the exact DNS records shown by Vercel.
-6. Set one domain as primary and redirect the other to it.
-
-DNS propagation can take time. SSL is normally issued automatically after the DNS configuration is verified.
-
-## Continue with the full project later
-
-Keep using the same GitHub repository and Vercel project. Replace or extend this page with the full furniture website, then push to the production branch. Vercel will rebuild and publish it automatically.
-
-## Change the email
-
-Edit this line in `src/App.tsx`:
-
-```tsx
-<a href="mailto:hello@twincityfurniture.pk">
-```
+The room scenes are AI-generated concept illustrations. The Arc is an original procedural model. Furniture, dimensions, stock, prices and enquiries are illustrative. [View the room artwork prompts](design/guide/rooms/prompts.md). Use sample information only. Records, edits and layouts are saved in the current browser profile. The quote workflow prepares copyable text and local records without sending messages or taking payment.

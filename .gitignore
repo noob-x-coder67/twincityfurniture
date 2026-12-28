@@ -1,6 +1,13 @@
-node_modules
-dist
-.vite
 .DS_Store
 .env
 .env.*
+!.env.example
+node_modules/
+dist/
+tmp/
+recordings/
+*.log
+output/*.zip
+
+test-results/
+playwright-report/
