@@ -8,3 +8,6 @@ tmp/
 recordings/
 *.log
 output/*.zip
+
+test-results/
+playwright-report/

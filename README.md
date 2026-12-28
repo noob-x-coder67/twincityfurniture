@@ -1,46 +1,53 @@
 # Twin City Furniture
 
-**The Twin Hour** is the local Phase 1 showroom. Walnut screens open on a living room overlooking the Margalla Hills. Changing the time of day changes the light. The courtyard map leads to four interiors, and the Arc Lounge Chair opens in an interactive studio.
+**The Twin Hour** opens on a room overlooking the Margalla Hills. Turn the sun dial, browse through the courtyard and take the Arc chair from blueprint to finished wood and fabric. The customer can check a footprint and prepare a quote request. The showroom desk turns that request into a priced, printable quotation.
 
-## Run the showroom
+## Run locally
 
-Use Node.js 24 and npm. Run these commands from the project directory.
+Use Node.js 24 and npm. From this directory:
 
 ```sh
 npm ci
-npm run dev -- --port 5173
+npm run dev -- --port 5173 --strictPort
 ```
 
-Open [the local showroom](http://127.0.0.1:5173/). Try the three light settings, then choose **Design studio** in the header or menu. In the studio, use **Blueprint** and **Explode** together, switch to oak and olive, and save the configuration. **Still view** offers two rendered angles for every finish combination.
+Open [the showroom](http://127.0.0.1:5173/) or [the showroom desk](http://127.0.0.1:5173/demo).
+
+| Route | What it does |
+| --- | --- |
+| `/` | The Twin Hour, room map, furniture markers and 3D inspection |
+| `/collections` | Room and category filters, SKU search, stock filter and sorting |
+| `/products/arc-lounge-chair` and `/studio` | Shareable product details, finish selection, Arc assembly and still views |
+| `/planner` | Scaled floor plan with drag, numeric placement, rotation, overlap checks and saving |
+| `/selection` and `/quote` | Saved configurations, quantities, customization, printable request and WhatsApp draft |
+| `/about` and `/contact` | Concept story and local sample enquiries |
+| `/demo` | Overview, catalogue editing, enquiry stages and quotation revisions |
+
+## Verify and deliver
 
 ```sh
-npm run typecheck
+npm run lint
 npm run build
-npm run preview
+npx playwright install chromium
+npm test
 ```
 
-The production build is written to `dist/`. The local preview uses loopback and carries a noindex directive.
+The production build is written to `dist/`. See the [delivery report](docs/11-delivery-report.md) for browser results and the [deployment guide](docs/10-deployment.md) for preview settings.
 
-## Review the design and implementation
+- [Offline design guide](Showroom-Guide.html) · [Design book](output/pdf/Twin-City-Furniture-Design-Book.pdf)
+- [Customer walkthrough](output/final/Customer-Walkthrough.mp4) · [Showroom desk walkthrough](output/final/Showroom-Desk-Walkthrough.mp4) · [Arc 3D recording](output/phase-1/Arc-Studio.mp4)
+- [Catalogue](output/final/Catalogue-Desktop.png) · [Room planner](output/final/Planner-Desktop.png) · [Showroom desk](output/final/Desk-Desktop.png) · [Phone previews](output/final/)
 
-- [Phase 1 review and verification](docs/09-phase-1-review.md)
-- [Desktop screenshot](output/phase-1/Twin-Hour-Desktop.png) · [Phone screenshot](output/phase-1/Twin-Hour-Phone.png) · [Studio screenshot](output/phase-1/Arc-Studio.png)
-- [3D studio recording](output/phase-1/Arc-Studio.mp4) · [Original homepage motion study](design/phase-0/twin-hour/The-Twin-Hour.mp4)
-- [Offline design guide](Showroom-Guide.html) · [20-page design book](output/pdf/Twin-City-Furniture-Design-Book.pdf)
-- [Creative direction](docs/01-creative-direction.md) · [Homepage and motion](docs/02-twin-hour.md) · [Customer journey](docs/03-customer-experience.md) · [Catalogue specification](docs/04-demo-catalogue.md)
-- [Staff workflows](docs/05-showroom-management.md) · [Architecture](docs/06-architecture.md) · [Release criteria](docs/07-verification-and-release.md) · [Dealer walkthrough](docs/08-dealer-walkthrough.md)
-
-## Project layout
+## Source layout
 
 | Location | Responsibility |
 | --- | --- |
-| `src/main.tsx` | Navigation, themes, courtyard map, detail panels and browser-local selection |
-| `src/Scene.tsx` | Opening motion, room artwork, calibrated hotspots and lighting dial |
-| `src/data.ts` | Four concept rooms, sample pieces and Arc finishes |
-| `src/viewer/` | Lazy-loaded Three.js renderer, original Arc geometry, materials and accessible controls |
-| `public/images/` | Responsive WebP interior studies and 24 rendered chair stills |
-| `design/` and `docs/` | Design source, concept art, provenance and specifications |
+| `src/main.tsx` and `src/Scene.tsx` | Homepage, navigation, room transitions, product markers |
+| `src/shop/` | Storefront routes, catalogue and quote calculations, browser storage |
+| `src/staff/` | Staff dashboard, product editing, enquiry workflow and quote revisions |
+| `src/viewer/` | Lazy Three.js renderer, original Arc model, materials and controls |
+| `public/images/` | WebP room illustrations and rendered fallback chair views |
+| `tests/` | Production-build browser journeys |
+| `design/` and `docs/` | Design source, specs, provenance and verification |
 
-The room scenes are AI-generated concept illustrations. The Arc is an original procedural 3D model with illustrative dimensions and finishes. [Room artwork prompts](design/guide/rooms/prompts.md) and [original Twin Hour prompts](design/phase-0/twin-hour/studies/prompts.md) document the imagery.
-
-Phase 1 is ready for review. The catalogue workflows, room fit planner and quotation tools are planned for Phase 2. Showroom management is planned for Phase 3. The current preview uses browser-local preferences and saved variants.
+The room scenes are AI-generated concept illustrations. The Arc is an original procedural model. Furniture, dimensions, stock, prices and enquiries are illustrative. [View the room artwork prompts](design/guide/rooms/prompts.md). Use sample information only. Records, edits and layouts are saved in the current browser profile. The quote workflow prepares copyable text and local records without sending messages or taking payment.

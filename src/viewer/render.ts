@@ -72,7 +72,7 @@ export function setup(
     zoom = 1,
     explode = 0,
     blue = 0
-  let goal = { spin, pitch, zoom, explode, blue }
+  const goal = { spin, pitch, zoom, explode, blue }
   let renderID = 0,
     last = 0,
     elapsed = 0,
