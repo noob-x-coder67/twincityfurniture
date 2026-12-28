@@ -14,7 +14,7 @@ import { Scene } from './Scene'
 
 const Viewer = lazy(() => import('./viewer/Viewer'))
 const Customer = lazy(() => import('./shop/Customer'))
-const Desk = lazy(() => import('./staff/Desk'))
+const StaffEntry = lazy(() => import('./staff/StaffEntry'))
 type Panel = 'menu' | 'list' | 'piece' | 'studio'
 const products = rooms.flatMap((r) => r.pieces)
 const arc = products.find((p) => p.id === 'ARC')!
@@ -480,7 +480,7 @@ function App() {
   ) : (
     <Suspense fallback={<p className="loading-inline">Opening showroom…</p>}>
       {url.pathname === '/demo' || url.pathname.startsWith('/demo/') ? (
-        <Desk url={url} />
+        <StaffEntry url={url} />
       ) : (
         <Customer url={url} />
       )}

@@ -992,10 +992,9 @@
   aspect-ratio: 1;
 }
 .desk-row.product-desk-row {
-  grid-template-columns: 68px minmax(0, 2fr) minmax(68px, 0.8fr) minmax(68px, 0.85fr) minmax(
-      70px,
-      0.75fr
-    ) 18px;
+  grid-template-columns:
+    68px minmax(0, 2fr) minmax(68px, 0.8fr) minmax(68px, 0.85fr) minmax(70px, 0.75fr)
+    18px;
 }
 .recent .product-desk-row {
   grid-template-columns: 68px minmax(0, 2fr) minmax(78px, 1fr) minmax(70px, 0.75fr) 18px;
@@ -1272,5 +1271,68 @@
   }
   .print-sheet :is(tr, .print-total) {
     break-inside: avoid;
+  }
+}
+
+.staff-login {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.staff-login-photo {
+  min-width: 0;
+  background: var(--alt);
+}
+.staff-login-photo img {
+  height: 100%;
+  min-height: 420px;
+  object-fit: cover;
+  object-position: 54%;
+}
+.staff-login-panel {
+  padding: clamp(24px, 4vw, 66px);
+  border: 1px solid var(--line);
+  background: var(--alt);
+  min-width: 0;
+}
+.staff-login-panel h1 {
+  font: 500 clamp(44px, 6vw, 90px)/0.92 var(--serif);
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+}
+.staff-login-panel form {
+  display: grid;
+  gap: 13px;
+  margin-top: 23px;
+}
+.staff-login-panel form .button {
+  justify-self: start;
+}
+.staff-login-note {
+  margin-top: 19px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+.staff-login-note code {
+  background: var(--paper);
+  padding: 2px 5px;
+}
+.staff-login-panel .back-link {
+  gap: 8px;
+  margin-bottom: 0;
+}
+.staff-rail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+@media (max-width: 670px) {
+  .staff-login {
+    grid-template-columns: 1fr;
+  }
+  .staff-login-photo img {
+    min-height: 0;
+    max-height: 190px;
   }
 }

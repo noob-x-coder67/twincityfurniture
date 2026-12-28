@@ -18,7 +18,7 @@ If Chromium is already installed, set `TCF_CHROMIUM` to its executable path befo
 
 For an approved Cloudflare Pages preview, use this repository as the project root, `npm run build` as the build command and `dist` as the publish folder. The Pages host serves the generated extensionless collection and product pages and uses its SPA fallback for routes including `/planner`, `/quote`, and `/demo/enquiries`. Keep the top level free of `404.html` to preserve that fallback. [Cloudflare Pages route and fallback documentation](https://developers.cloudflare.com/pages/configuration/serving-pages/)
 
-Check that the deployed preview requires the intended access controls. The sample staff experience uses the same static build and browser-local data as the storefront. It has no authentication or server storage. Keep that build on a private review origin.
+Check that the deployed preview requires the intended access controls. The sample staff experience uses the same static build and browser-local data as the storefront. The staff sign-in uses public demo credentials and a browser session. It provides no server-side authentication or private data storage. Use this build for sample records and keep any private review origin behind access controls.
 
 The build emits titles, descriptions, local Open Graph image paths and a favicon. HTML carries `noindex,nofollow,noarchive`, and `public/_headers` includes the corresponding response directive for Pages. `robots.txt` permits crawlers to read those directives. Before a separately approved public launch, configure the approved absolute host for canonical links and Open Graph URLs, publish a sitemap of verified public products, and keep staff and private workflows excluded from indexing.
 

@@ -10,6 +10,12 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: screenshotDirectory + '/' + name + '.png' })
 }
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+async function signInStaff(page: Page) {
+  await page.getByRole('textbox', { name: 'Username', exact: true }).fill('staff')
+  await page.getByLabel('Password', { exact: true }).fill('TwinCityDemo!')
+  await button(page, 'Sign in').click()
+}
+
 async function add(page: Page, slug: string, configure?: () => Promise<void>) {
   await page.goto('/products/' + slug)
   if (configure) await configure()
@@ -88,6 +94,7 @@ test('customer travels from the room to a saved finish, measured plan and quote 
   await button(page, 'Copy to showroom demo').click()
   await expect(page.getByRole('link', { name: /E-005 · Open/ })).toBeVisible()
   await page.getByRole('link', { name: /E-005 · Open/ }).click()
+  await signInStaff(page)
   await expect(page.getByRole('heading', { name: 'Enquiry E-005' })).toBeVisible()
   await button(page, 'Create quotation').click()
   await expect(page.getByRole('heading', { name: 'Quotation Q-003' })).toBeVisible()
@@ -120,6 +127,7 @@ test('customer travels from the room to a saved finish, measured plan and quote 
 })
 test('staff creates, edits, archives and restores a sample catalogue item', async ({ page }) => {
   await page.goto('/demo/catalogue')
+  await signInStaff(page)
   await expect(page.locator('.desk-row')).toHaveCount(12)
   await page.getByRole('link', { name: 'Add product' }).click()
   await page.getByRole('textbox', { name: 'Product name' }).fill('Drafting Stool')
@@ -180,6 +188,12 @@ test('phone layout, menu, artwork and 3D fallback remain usable', async ({ page 
     ['/demo/quotations', 'Quotations'],
   ]) {
     await page.goto(url)
+    if (url === '/demo') {
+      await expect(page.getByRole('heading', { name: 'Staff sign-in' })).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      await capture(page, 'Staff-Sign-In-Phone')
+      await signInStaff(page)
+    }
     await expect(page.locator('main h1')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     if (name === 'Planner') await button(page, 'Load sample layout').click()
@@ -225,6 +239,7 @@ test('quote configuration changes reach the draft and combine matching lines', a
 
 test('an uploaded Arc cover appears alongside the model still views', async ({ page }) => {
   await page.goto('/demo/catalogue?record=ARC')
+  await signInStaff(page)
   await expect(page.getByRole('heading', { name: 'Arc Lounge Chair' })).toBeVisible()
   const buffer = await page.screenshot({ clip: { x: 18, y: 16, width: 145, height: 92 } })
   await page
@@ -245,4 +260,34 @@ test('an uploaded Arc cover appears alongside the model still views', async ({ p
   await expect(gallery.locator('img')).toHaveAttribute('src', /walnut-cognac-side/)
   await gallery.getByRole('button', { name: 'Cover image' }).click()
   await expect(gallery.getByRole('img', { name: 'Approved Arc cover sample' })).toBeVisible()
+})
+
+test('staff login gates deep links, keeps a tab session and clears access on sign out', async ({
+  page,
+  context,
+}) => {
+  const staffPath = '/demo/quotations?record=Q-001'
+  await page.goto(staffPath)
+  await expect(page.getByRole('heading', { name: 'Staff sign-in' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Quotation Q-001' })).toHaveCount(0)
+  await capture(page, 'Staff-Sign-In-Desktop')
+  await page.getByRole('textbox', { name: 'Username', exact: true }).fill('staff')
+  await page.getByLabel('Password', { exact: true }).fill('incorrect')
+  await button(page, 'Sign in').click()
+  await expect(page.getByRole('alert')).toHaveText('The username or password is incorrect.')
+  await signInStaff(page)
+  await expect(page).toHaveURL(/\/demo\/quotations\?record=Q-001$/)
+  await expect(page.getByRole('heading', { name: 'Quotation Q-001' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Quotation Q-001' })).toBeVisible()
+  const newTab = await context.newPage()
+  await newTab.goto('/demo')
+  await expect(newTab.getByRole('heading', { name: 'Staff sign-in' })).toBeVisible()
+  await newTab.close()
+  await button(page, 'Sign out').click()
+  await expect(page.getByRole('heading', { name: 'Staff sign-in' })).toBeFocused()
+  await page.goto('/demo/catalogue')
+  await expect(page.getByRole('heading', { name: 'Staff sign-in' })).toBeVisible()
+  await page.goto('/collections')
+  await expect(page.getByRole('heading', { name: 'The collections' })).toBeVisible()
 })

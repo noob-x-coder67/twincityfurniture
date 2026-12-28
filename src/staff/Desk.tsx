@@ -73,7 +73,7 @@ function Overview() {
     </>
   )
 }
-export default function Desk({ url }: { url: URL }) {
+export default function Desk({ url, onSignOut }: { url: URL; onSignOut: () => void }) {
   const [confirm, setConfirm] = useState(false)
   const [status, setStatus] = useState('')
   const record = url.searchParams.get('record')
@@ -92,9 +92,14 @@ export default function Desk({ url }: { url: URL }) {
               </Link>
             ))}
           </nav>
-          <button className="text-action" onClick={() => setConfirm(true)}>
-            Reset demo
-          </button>
+          <div className="staff-rail-actions">
+            <button className="text-action" onClick={() => setConfirm(true)}>
+              Reset demo
+            </button>
+            <button className="text-action" onClick={onSignOut}>
+              Sign out
+            </button>
+          </div>
         </aside>
         <div className="desk-body">
           <p className="desk-banner">Demo · Sample records · Saved in this browser</p>
