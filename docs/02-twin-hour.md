@@ -4,11 +4,11 @@
 
 [Play the 11-second motion study](../design/phase-0/twin-hour/The-Twin-Hour.mp4) · [Open the looping preview](../design/phase-0/twin-hour/The-Twin-Hour.gif)
 
-The film demonstrates a possible customer gesture. In the proposed site, only the brief opening plays on first entry. People choose when to change the light, inspect furniture or switch rooms. Never tie lighting to an inferred visitor location or a live weather feed.
+The film demonstrates a possible customer gesture. The brief opening plays when the homepage loads, including after a full reload. People choose when to change the light, inspect furniture or switch rooms. Never tie lighting to an inferred visitor location or a live weather feed.
 
 ## First screen
 
-The opening room is Living. Use Morning for the introductory reveal. The sunset view is the editorial cover and the poster for the film. Remember the last explicit choice in this browser when storage works. Offer a visible route back to the default. Subsequent visits and Back navigation should restore the last scene without replaying the shutters.
+The opening room is Living. Use Morning for the introductory reveal. The sunset view is the editorial cover and the poster for the film. Remember the last explicit choice in this browser when storage works. Offer a visible route back to the default. Returning to the homepage through in-app navigation restores the scene without replaying the shutters. A full reload plays them again unless reduced motion is enabled.
 
 | Area | Behaviour |
 | --- | --- |

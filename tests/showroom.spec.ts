@@ -302,3 +302,35 @@ test('staff login gates deep links, keeps a tab session and clears access on sig
   await page.goto('/collections')
   await expect(page.getByRole('heading', { name: 'The collections' })).toBeVisible()
 })
+
+test('curtains replay on full reload and skip in-app returns and reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => localStorage.setItem('tcf.v1.opened', '1'))
+  const curtains = page.locator('.screens')
+  const panels = curtains.locator(':scope > div')
+  async function expectOpening() {
+    await expect(curtains).toBeVisible()
+    await expect(panels.first()).toHaveCSS('animation-name', 'pull')
+  }
+
+  await page.goto('/')
+  await expectOpening()
+  await expect(curtains).toHaveCount(0)
+  await button(page, 'Sunset').click()
+  await page.reload()
+  await expectOpening()
+  await expect(button(page, 'Sunset')).toHaveAttribute('aria-pressed', 'true')
+
+  await page.keyboard.press('Tab')
+  await expect(curtains).toHaveCount(0)
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Collections' }).click()
+  await expect(page).toHaveURL(/\/collections$/)
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Living room' })).toBeVisible()
+  await expect(curtains).toHaveCount(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Living room' })).toBeVisible()
+  await expect(curtains).toHaveCount(0)
+})

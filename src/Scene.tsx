@@ -4,6 +4,8 @@ import { rooms, asset, getPreference, remember, type Piece, type Room } from './
 
 const stops = ['Morning', 'Sunset', 'Evening']
 const backgrounds = ['morning', 'sunset', 'evening']
+// A full page load resets this flag. In-app navigation keeps it for the current page.
+let openingHandled = false
 type Select = (p: Piece) => void
 
 function Dial({ value, change }: { value: number; change: (n: number, dragging?: boolean) => void }) {
@@ -287,12 +289,12 @@ export function Scene({
     frame.current = requestAnimationFrame(blend)
   }
   const [intro, setIntro] = useState(
-    () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !getPreference('opened'),
+    () => !openingHandled && !matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const room = showroomRooms[roomIndex]
   useEffect(() => {
+    openingHandled = true
     if (!intro) return
-    remember('opened', '1')
     const skip = () => setIntro(false)
     const timer = window.setTimeout(skip, 1850)
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart']

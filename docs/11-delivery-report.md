@@ -24,8 +24,8 @@ The demo uses a versioned browser storage adapter. Stock, saved pieces, plans an
 ## Verification results
 
 - TypeScript, ESLint and the Vite production build passed.
-- All six Chromium tests passed. The suite covered room markers, product routes, search, saved finishes, the room planner, quote drafts, the customer-to-staff handoff, catalogue validation and archiving, and the mobile layout and WebGL fallback.
-- Final checks verified that a customer can change a finish directly in the quote and combine matching items. An uploaded Arc cover appears in the customer gallery and the rendered chair angles remain available. Staff sign-in checks cover invalid credentials, deep-link return, tab-scoped sessions and sign-out.
+- All seven Chromium tests passed. The suite covered room markers, product routes, search, saved finishes, the room planner, quote drafts, the customer-to-staff handoff, catalogue validation and archiving, and the mobile layout and WebGL fallback.
+- Final checks verified that a customer can change a finish directly in the quote and combine matching items. An uploaded Arc cover appears in the customer gallery and the rendered chair angles remain available. Staff sign-in checks cover invalid credentials, deep-link return, tab-scoped sessions and sign-out. The opening curtains replay on a full reload and respect reduced motion.
 - The worked example displayed PKR 310,000 in known customer estimates. With a PKR 40,000 table price and a PKR 10,000 staff discount, the prepared offer displayed PKR 340,000. That total remained available in the first revision after creating a new draft.
 - Vite code-splits the planner, desk and 3D viewer. The renderer chunk is about 134 kB gzip and triggers the default size warning before compression. The catalogue image and studio still routes work without loading the renderer.
 - Checks ran against a local production build in Chromium. Benchmarks on the requested physical iPhone and MacBook, Safari, and assistive technology remain pending.
